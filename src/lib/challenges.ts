@@ -60,6 +60,34 @@ export const generateDailyChallenge = (): Challenge => {
   };
 };
 
+// Special legendary challenge for Necromancer class unlock
+export interface LegendaryChallenge {
+  id: string;
+  name: string;
+  description: string;
+  requirement: {
+    type: "streak";
+    target: number;
+    current: number;
+  };
+  reward: {
+    type: "class_unlock";
+    classId: string;
+    className: string;
+  };
+  status: "active" | "completed";
+  completedDate?: string;
+}
+
+export const NECROMANCER_CHALLENGE: LegendaryChallenge = {
+  id: "necromancer-unlock",
+  name: "Path of the Necromancer",
+  description: "Complete 90 consecutive days of quests without missing a streak to unlock the Necromancer class",
+  requirement: { type: "streak", target: 90, current: 0 },
+  reward: { type: "class_unlock", classId: "necromancer", className: "Necromancer" },
+  status: "active",
+};
+
 export const generateWeeklyChallenge = (): Challenge => {
   const challenges = [
     {

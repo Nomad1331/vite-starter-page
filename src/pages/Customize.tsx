@@ -7,32 +7,28 @@ import { Badge } from "@/components/ui/badge";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { storage } from "@/lib/storage";
 import { toast } from "@/hooks/use-toast";
-import { Home, Lock, Upload, X } from "lucide-react";
+import { Home, Lock, Upload, X, Skull } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { CARD_FRAMES, getRarityColor } from "@/lib/cardFrames";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { StatsCardFrame } from "@/components/StatsCardFrame";
 
 const AVATAR_OPTIONS = [
-  { id: "warrior", emoji: "⚔️", name: "Warrior", description: "Master of combat" },
+  { id: "fighter", emoji: "⚔️", name: "Fighter", description: "Master of combat" },
+  { id: "tanker", emoji: "🛡️", name: "Tanker", description: "Unbreakable defender" },
   { id: "mage", emoji: "🔮", name: "Mage", description: "Wielder of magic" },
   { id: "assassin", emoji: "🗡️", name: "Assassin", description: "Silent hunter" },
-  { id: "tank", emoji: "🛡️", name: "Tank", description: "Unbreakable defender" },
   { id: "ranger", emoji: "🏹", name: "Ranger", description: "Precise marksman" },
-  { id: "necromancer", emoji: "💀", name: "Necromancer", description: "Commander of death" },
+  { id: "healer", emoji: "💚", name: "Healer", description: "Guardian of life" },
+  { id: "necromancer", emoji: "💀", name: "Necromancer", description: "Commander of death", locked: true },
 ];
 
 const TITLE_OPTIONS = [
   "Awakened Hunter",
-  "Rising Shadow",
-  "System's Chosen",
-  "Monster Slayer",
-  "Gate Conqueror",
-  "Legendary Hunter",
-  "S-Rank Hunter",
-  "The Monarch",
-  "Solo Leveler",
-  "Dungeon Master",
+  "Novice Warrior",
+  "The Weakest Hunter",
+  "System User",
+  "Rising Hunter",
 ];
 
 const Customize = () => {
@@ -196,26 +192,46 @@ const Customize = () => {
           </div>
 
           {/* Emoji Avatars */}
-          <Label className="text-sm font-semibold text-foreground mb-3 block">Or Choose an Emoji Avatar</Label>
+          <Label className="text-sm font-semibold text-foreground mb-3 block">Or Choose a Class</Label>
           <div className="grid grid-cols-3 gap-3">
-            {AVATAR_OPTIONS.map((avatar) => (
-              <button
-                key={avatar.id}
-                onClick={() => {
-                  setSelectedAvatar(avatar.id);
-                  setCustomImagePreview(null);
-                }}
-                className={`p-4 rounded-lg border-2 transition-all hover:scale-105 ${
-                  selectedAvatar === avatar.id && !customImagePreview
-                    ? "border-primary bg-primary/20 shadow-[0_0_20px_hsl(var(--primary)/0.4)]"
-                    : "border-border bg-background hover:border-primary/50"
-                }`}
-              >
-                <div className="text-4xl mb-2">{avatar.emoji}</div>
-                <p className="text-xs font-semibold text-foreground">{avatar.name}</p>
-                <p className="text-xs text-muted-foreground">{avatar.description}</p>
-              </button>
-            ))}
+            {AVATAR_OPTIONS.map((avatar) => {
+              const isLocked = avatar.locked && !stats.unlockedClasses?.includes(avatar.id);
+              return (
+                <button
+                  key={avatar.id}
+                  onClick={() => {
+                    if (!isLocked) {
+                      setSelectedAvatar(avatar.id);
+                      setCustomImagePreview(null);
+                    }
+                  }}
+                  disabled={isLocked}
+                  className={`relative p-4 rounded-lg border-2 transition-all ${
+                    isLocked 
+                      ? "border-border/30 bg-background/30 cursor-not-allowed opacity-60"
+                      : selectedAvatar === avatar.id && !customImagePreview
+                        ? "border-primary bg-primary/20 shadow-[0_0_20px_hsl(var(--primary)/0.4)]"
+                        : "border-border bg-background hover:border-primary/50 hover:scale-105"
+                  }`}
+                >
+                  {isLocked && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded-lg">
+                      <Lock className="w-6 h-6 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className={isLocked ? "blur-sm" : ""}>
+                    <div className="text-4xl mb-2">{avatar.emoji}</div>
+                    <p className="text-xs font-semibold text-foreground">{avatar.name}</p>
+                    <p className="text-xs text-muted-foreground">{avatar.description}</p>
+                  </div>
+                  {isLocked && (
+                    <p className="absolute bottom-1 left-0 right-0 text-[10px] text-muted-foreground text-center">
+                      90-day streak
+                    </p>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </Card>
 

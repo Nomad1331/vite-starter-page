@@ -12,27 +12,26 @@ interface FirstTimeSetupProps {
 }
 
 const AVATAR_OPTIONS = [
-  { id: "warrior", emoji: "⚔️", label: "Warrior" },
+  { id: "fighter", emoji: "⚔️", label: "Fighter" },
+  { id: "tanker", emoji: "🛡️", label: "Tanker" },
   { id: "mage", emoji: "🔮", label: "Mage" },
   { id: "assassin", emoji: "🗡️", label: "Assassin" },
-  { id: "tank", emoji: "🛡️", label: "Tank" },
   { id: "ranger", emoji: "🏹", label: "Ranger" },
-  { id: "necromancer", emoji: "💀", label: "Necromancer" },
+  { id: "healer", emoji: "💚", label: "Healer" },
 ];
 
 const TITLE_OPTIONS = [
   "Awakened Hunter",
-  "Rising Shadow",
   "Novice Warrior",
-  "Destiny's Chosen",
   "The Weakest Hunter",
   "System User",
+  "Rising Hunter",
 ];
 
 export const FirstTimeSetup = ({ open, onComplete }: FirstTimeSetupProps) => {
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
-  const [selectedAvatar, setSelectedAvatar] = useState("warrior");
+  const [selectedAvatar, setSelectedAvatar] = useState("fighter");
   const [selectedTitle, setSelectedTitle] = useState("Awakened Hunter");
 
   const handleComplete = () => {
@@ -44,11 +43,11 @@ export const FirstTimeSetup = ({ open, onComplete }: FirstTimeSetupProps) => {
       <DialogContent className="sm:max-w-[500px] bg-card border-primary/30">
         <DialogHeader>
           <DialogTitle className="text-3xl font-cinzel text-center bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent">
-            {step === 1 ? "AWAKENING INITIATED" : step === 2 ? "CHOOSE YOUR PATH" : "CLAIM YOUR TITLE"}
+            {step === 1 ? "AWAKENING INITIATED" : step === 2 ? "CHOOSE YOUR CLASS" : "CLAIM YOUR TITLE"}
           </DialogTitle>
           <DialogDescription className="text-center text-muted-foreground">
             {step === 1 && "The System has chosen you. What shall we call you?"}
-            {step === 2 && "Select your avatar to represent your journey"}
+            {step === 2 && "Select your class to represent your journey"}
             {step === 3 && "Choose a title that defines your beginning"}
           </DialogDescription>
         </DialogHeader>
