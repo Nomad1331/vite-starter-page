@@ -109,6 +109,17 @@ export const usePlayerStats = () => {
     return false;
   };
 
+  const unlockClass = (classId: string) => {
+    if (!stats.unlockedClasses?.includes(classId)) {
+      setStats((prev) => ({
+        ...prev,
+        unlockedClasses: [...(prev.unlockedClasses || []), classId],
+      }));
+      return true;
+    }
+    return false;
+  };
+
   const allocateStat = (stat: keyof PlayerStats, amount: number = 1) => {
     setStats((prev) => {
       if (prev.availablePoints < amount) return prev;
@@ -192,6 +203,7 @@ export const usePlayerStats = () => {
     addCredits,
     spendCredits,
     unlockCardFrame,
+    unlockClass,
     allocateStat,
     getTotalPower,
     getXPForNextLevel,
