@@ -29,6 +29,70 @@ const Quests = () => {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
+  // Auto-reset quests at midnight based on user's timezone
+  useEffect(() => {
+    const settings = storage.getSettings();
+    const timezone = settings.timezone;
+    
+    const checkAndAutoReset = () => {
+      // Get current date in user's timezone
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat('en-CA', { 
+        timeZone: timezone, 
+        year: 'numeric', 
+        month: '2-digit', 
+        day: '2-digit' 
+      });
+      const todayInTimezone = formatter.format(now);
+      
+      const lastReset = storage.getLastReset();
+      
+      // If last reset was on a different day (or never), auto-reset
+      if (lastReset !== todayInTimezone) {
+        setQuests((prev) => prev.map((q) => ({ ...q, completed: false })));
+        storage.setLastReset(todayInTimezone);
+        if (lastReset) { // Don't show toast on first load
+          toast({
+            title: "🌅 New Day, New Quests!",
+            description: "Daily quests have been reset automatically",
+          });
+        }
+      }
+    };
+    
+    // Check immediately on mount
+    checkAndAutoReset();
+    
+    // Calculate time until next midnight in user's timezone
+    const getMillisUntilMidnight = () => {
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: false
+      });
+      const parts = formatter.formatToParts(now);
+      const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0');
+      const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0');
+      const second = parseInt(parts.find(p => p.type === 'second')?.value || '0');
+      
+      const secondsUntilMidnight = (24 - hour - 1) * 3600 + (60 - minute - 1) * 60 + (60 - second);
+      return secondsUntilMidnight * 1000;
+    };
+    
+    // Set a timeout for midnight reset
+    const timeoutId = setTimeout(() => {
+      checkAndAutoReset();
+      // After the first midnight, check every minute (in case app stays open)
+      const intervalId = setInterval(checkAndAutoReset, 60000);
+      return () => clearInterval(intervalId);
+    }, getMillisUntilMidnight());
+    
+    return () => clearTimeout(timeoutId);
+  }, []);
+
   const analyzeQuestDescription = async (description: string) => {
     setIsAnalyzing(true);
     try {
@@ -134,13 +198,30 @@ const Quests = () => {
     });
   };
 
-  const resetQuests = () => {
-    setQuests((prev) => prev.map((q) => ({ ...q, completed: false })));
-    storage.setLastReset(new Date().toISOString());
-    toast({
-      title: "🔄 Daily Quests Reset",
-      description: "New challenges await!",
+  // Get next reset time for display
+  const getNextResetTime = () => {
+    const settings = storage.getSettings();
+    const timezone = settings.timezone;
+    const now = new Date();
+    
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+      hour12: false
     });
+    const parts = formatter.formatToParts(now);
+    const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0');
+    const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0');
+    
+    const hoursLeft = 23 - hour;
+    const minutesLeft = 59 - minute;
+    
+    if (hoursLeft > 0) {
+      return `${hoursLeft}h ${minutesLeft}m`;
+    }
+    return `${minutesLeft}m`;
   };
 
   const openAddDialog = () => {
@@ -421,15 +502,13 @@ const Quests = () => {
         ))}
       </div>
 
-      {/* Reset Button */}
+      {/* Next Reset Info */}
       <div className="flex justify-center">
-        <Button
-          onClick={resetQuests}
-          variant="outline"
-          className="border-destructive/50 text-destructive hover:bg-destructive/10"
-        >
-          Reset Daily Quests
-        </Button>
+        <div className="text-center text-sm text-muted-foreground">
+          <span>Quests reset automatically at midnight</span>
+          <span className="mx-2">•</span>
+          <span className="text-primary font-medium">Next reset in: {getNextResetTime()}</span>
+        </div>
       </div>
 
       {/* Warning Message */}
