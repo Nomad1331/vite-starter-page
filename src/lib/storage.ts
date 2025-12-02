@@ -31,6 +31,7 @@ export interface PlayerStats {
   isFirstTime?: boolean; // Track if user has completed first-time setup
   selectedCardFrame?: string; // Selected card frame ID
   unlockedCardFrames?: string[]; // Array of unlocked card frame IDs
+  unlockedClasses?: string[]; // Array of unlocked special class IDs (e.g., necromancer)
 }
 
 export interface XPHistoryEntry {
@@ -151,6 +152,9 @@ export const storage = {
     }
     if (stats.unlockedCardFrames === undefined) {
       stats.unlockedCardFrames = ["default"];
+    }
+    if (stats.unlockedClasses === undefined) {
+      stats.unlockedClasses = [];
     }
     return stats;
   },
