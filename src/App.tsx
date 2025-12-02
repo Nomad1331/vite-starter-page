@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Navigation } from "./components/Navigation";
+import { NecromancerUnlockPopup } from "./components/NecromancerUnlockPopup";
 import Awakening from "./pages/Awakening";
 import Quests from "./pages/Quests";
 import Habits from "./pages/Habits";
@@ -20,6 +21,7 @@ const App = () => (
       <BrowserRouter>
         <div className="min-h-screen bg-background">
           <Navigation />
+          <NecromancerUnlockPopup />
           <Toaster />
           <Sonner />
           <Routes>
