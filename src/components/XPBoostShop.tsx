@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { Zap, Coins, Gem } from "lucide-react";
+import { playSuccess, playError } from "@/lib/sounds";
 
 interface BoostItem {
   id: string;
@@ -84,6 +85,7 @@ export const XPBoostShop = () => {
   const purchaseBoost = (item: BoostItem) => {
     // Check if already has active boost
     if (activeBoost) {
+      playError();
       toast({
         title: "⚠️ Boost Already Active",
         description: "You already have an active XP boost. Wait for it to expire.",
@@ -97,6 +99,7 @@ export const XPBoostShop = () => {
     const hasGems = !item.cost.gems || stats.gems >= item.cost.gems;
 
     if (!hasGold || !hasGems) {
+      playError();
       toast({
         title: "⚠️ Insufficient Resources",
         description: `You need ${item.cost.gold || 0} Gold${item.cost.gems ? ` and ${item.cost.gems} Gems` : ""}`,
@@ -130,6 +133,7 @@ export const XPBoostShop = () => {
     setActiveBoost(boost);
     localStorage.setItem("soloLevelingActiveBoost", JSON.stringify(boost));
 
+    playSuccess();
     toast({
       title: "⚡ BOOST ACTIVATED!",
       description: `${item.multiplier}x XP for ${item.duration} minutes!`,

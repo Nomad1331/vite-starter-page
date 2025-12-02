@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Trash2, Gift, Coins } from "lucide-react";
+import { playSuccess, playError } from "@/lib/sounds";
 
 interface Reward {
   id: string;
@@ -83,12 +84,14 @@ export const RewardCentre = () => {
         )
       );
 
+      playSuccess();
       toast({
         title: "🎉 Reward Claimed!",
         description: `Enjoy your ${reward.name}! -${reward.creditCost} Credits`,
         duration: 4000,
       });
     } else {
+      playError();
       toast({
         title: "⚠️ Insufficient Credits",
         description: `You need ${reward.creditCost} credits. You have ${stats.credits}.`,
