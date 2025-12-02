@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { toast } from "@/hooks/use-toast";
 import { Sparkles, Lock, Check, Coins } from "lucide-react";
+import { playSuccess, playError } from "@/lib/sounds";
 import { CARD_FRAMES, getRarityColor } from "@/lib/cardFrames";
 import { StatsCardFrame } from "./StatsCardFrame";
 export const CardFrameShop = () => {
@@ -13,12 +14,14 @@ export const CardFrameShop = () => {
   const handleUnlockFrame = (frameId: string, cost: number) => {
     if (unlockCardFrame(frameId, cost)) {
       const frame = CARD_FRAMES.find((f) => f.id === frameId);
+      playSuccess();
       toast({
         title: "🎨 Frame Unlocked!",
         description: `${frame?.name} card frame is now yours!`,
         duration: 4000,
       });
     } else {
+      playError();
       toast({
         title: "⚠️ Insufficient Credits",
         description: `You need ${cost} credits. You have ${stats.credits}.`,

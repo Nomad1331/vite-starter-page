@@ -7,6 +7,7 @@ import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { Challenge, generateDailyChallenge, generateWeeklyChallenge, NECROMANCER_CHALLENGE, LegendaryChallenge } from "@/lib/challenges";
 import { storage } from "@/lib/storage";
 import { Trophy, Calendar, Target, Sparkles, Skull, Crown } from "lucide-react";
+import { playSuccess, playLevelUp } from "@/lib/sounds";
 
 export const ChallengesPanel = () => {
   const { addXP, addGold, addCredits, stats, unlockClass } = usePlayerStats();
@@ -151,6 +152,7 @@ export const ChallengesPanel = () => {
       completedDate: new Date().toISOString(),
     }));
     
+    playLevelUp();
     toast({
       title: "💀 NECROMANCER UNLOCKED!",
       description: "You have awakened the forbidden power of the Necromancer class!",
@@ -176,6 +178,8 @@ export const ChallengesPanel = () => {
         description: `+${challenge.rewards.gems} Gems`,
       });
     }
+
+    playSuccess();
 
     // Remove completed challenge
     setChallenges((prev) => prev.filter((c) => c.id !== challengeId));

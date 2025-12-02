@@ -11,6 +11,7 @@ import { storage, DailyQuest, StreakData } from "@/lib/storage";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
 import { toast } from "@/hooks/use-toast";
 import { Trophy, Target, Flame, Plus, Pencil, Trash2, Zap } from "lucide-react";
+import { playSuccess } from "@/lib/sounds";
 import { RewardCentre } from "@/components/RewardCentre";
 import { ChallengesPanel } from "@/components/ChallengesPanel";
 import { XPBoostShop } from "@/components/XPBoostShop";
@@ -191,6 +192,7 @@ const Quests = () => {
     const creditsEarned = Math.floor(quest.xpReward / 10); // Credits = 10 XP per credit
     addCredits(creditsEarned);
 
+    playSuccess();
     toast({
       title: "✅ Quest Completed!",
       description: `+${quest.xpReward} XP, +${creditsEarned} Credits! ${quest.statBoost.stat} +${quest.statBoost.amount}`,

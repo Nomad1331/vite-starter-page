@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Sparkles, TrendingUp } from "lucide-react";
+import { playLevelUp } from "@/lib/sounds";
 
 interface LevelUpAnimationProps {
   newLevel: number;
@@ -12,6 +13,8 @@ export const LevelUpAnimation = ({ newLevel, pointsEarned, onComplete }: LevelUp
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
+    playLevelUp();
+    
     const timer = setTimeout(() => {
       setVisible(false);
       setTimeout(onComplete, 300); // Wait for fade out
