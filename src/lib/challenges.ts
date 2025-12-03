@@ -61,6 +61,8 @@ export const generateDailyChallenge = (): Challenge => {
 };
 
 // Special legendary challenge for Necromancer class unlock
+export type NecromancerMode = "normal" | "hard" | null;
+
 export interface LegendaryChallenge {
   id: string;
   name: string;
@@ -75,9 +77,39 @@ export interface LegendaryChallenge {
     classId: string;
     className: string;
   };
-  status: "active" | "completed";
+  status: "pending" | "active" | "completed";
+  mode: NecromancerMode;
+  acceptedDate?: string;
   completedDate?: string;
 }
+
+export interface NecromancerRewards {
+  normal: {
+    classUnlock: string;
+  };
+  hard: {
+    classUnlock: string;
+    levels: number;
+    stats: number;
+    credits: number;
+    gold: number;
+    gems: number;
+  };
+}
+
+export const NECROMANCER_REWARDS: NecromancerRewards = {
+  normal: {
+    classUnlock: "necromancer",
+  },
+  hard: {
+    classUnlock: "necromancer",
+    levels: 10,
+    stats: 20,
+    credits: 100,
+    gold: 5,
+    gems: 5,
+  },
+};
 
 export const NECROMANCER_CHALLENGE: LegendaryChallenge = {
   id: "necromancer-unlock",
@@ -85,7 +117,8 @@ export const NECROMANCER_CHALLENGE: LegendaryChallenge = {
   description: "Complete 90 consecutive days of quests without missing a streak to unlock the Necromancer class",
   requirement: { type: "streak", target: 90, current: 0 },
   reward: { type: "class_unlock", classId: "necromancer", className: "Necromancer" },
-  status: "active",
+  status: "pending",
+  mode: null,
 };
 
 export const generateWeeklyChallenge = (): Challenge => {

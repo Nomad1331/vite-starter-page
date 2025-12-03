@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
 import { storage } from "@/lib/storage";
-import { NECROMANCER_CHALLENGE, LegendaryChallenge } from "@/lib/challenges";
+import { LegendaryChallenge } from "@/lib/challenges";
 import { Skull, Crown } from "lucide-react";
 
 export const NecromancerUnlockPopup = () => {
@@ -20,13 +20,18 @@ export const NecromancerUnlockPopup = () => {
     const isUnlocked = stats.unlockedClasses?.includes("necromancer") || false;
     if (isUnlocked) return;
 
-    // Check if challenge is completed (90-day streak reached)
+    // Check if challenge is active and completed (90-day streak reached)
     const stored = localStorage.getItem("soloLevelingNecroChallenge");
-    let necroChallenge: LegendaryChallenge = stored ? JSON.parse(stored) : NECROMANCER_CHALLENGE;
+    if (!stored) return;
     
-    // Also check current streak
-    const streakData = storage.getStreak();
-    const isCompleted = streakData.currentStreak >= 90 || necroChallenge.status === "completed";
+    const necroChallenge: LegendaryChallenge = JSON.parse(stored);
+    
+    // Only show if challenge was accepted (status is active or completed, not pending)
+    if (necroChallenge.status === "pending") return;
+    
+    // Check if completed
+    const isCompleted = necroChallenge.status === "completed" || 
+      necroChallenge.requirement.current >= necroChallenge.requirement.target;
 
     if (isCompleted && !isUnlocked) {
       // Small delay so it doesn't flash immediately on page load
