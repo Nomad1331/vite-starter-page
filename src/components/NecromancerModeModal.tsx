@@ -63,47 +63,47 @@ export const NecromancerModeModal = ({ open, onClose, onSelectMode }: Necromance
             {/* Normal Mode */}
             <Card className="p-6 bg-gradient-to-br from-blue-900/20 to-background border-2 border-blue-500/30 hover:border-blue-500/60 transition-all">
               <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-blue-500/20">
-                  <Shield className="w-8 h-8 text-blue-400" />
+                <div className="p-3 rounded-lg bg-blue-500/20">
+                  <Shield className="w-10 h-10 text-blue-400" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-blue-400 font-cinzel">Normal Mode</h3>
-                  <p className="text-xs text-blue-300/70">(Recommended)</p>
-                  <p className="text-sm text-muted-foreground">Safe Attempt</p>
+                  <h3 className="text-2xl font-bold text-blue-400 font-cinzel tracking-wide">Normal Mode</h3>
+                  <p className="text-sm text-blue-300/80 font-medium">(Recommended)</p>
+                  <p className="text-base text-muted-foreground">Safe Attempt</p>
                 </div>
               </div>
 
-              <div className="space-y-3 mb-6 text-sm">
-                <p className="text-muted-foreground">If you fail (miss a streak):</p>
-                <ul className="space-y-1 text-muted-foreground list-disc list-inside">
+              <div className="space-y-3 mb-6">
+                <p className="text-base text-foreground font-medium">If you fail (miss a streak):</p>
+                <ul className="space-y-2 text-base text-muted-foreground list-disc list-inside pl-1">
                   <li>Legendary Challenge streak resets to 0</li>
-                  <li>Lose <span className="text-blue-400">5%</span> of each major stat</li>
-                  <li className="text-xs">(XP, Gold, Credits, Gems, STR, AGI, INT, VIT, SEN)</li>
+                  <li>Lose <span className="text-blue-400 font-semibold">5%</span> of each major stat</li>
+                  <li className="text-sm text-muted-foreground/80">(XP, Gold, Credits, Gems, STR, AGI, INT, VIT, SEN)</li>
                 </ul>
-                <div className="pt-2 border-t border-blue-500/20">
-                  <p className="text-green-400 text-xs">✓ Keep all titles, classes, progress, frames</p>
-                  <p className="text-green-400 text-xs">✓ May reattempt the challenge anytime</p>
+                <div className="pt-3 border-t border-blue-500/20 space-y-1">
+                  <p className="text-green-400 text-sm font-medium">✓ Keep all titles, classes, progress, frames</p>
+                  <p className="text-green-400 text-sm font-medium">✓ May reattempt the challenge anytime</p>
                 </div>
               </div>
 
-              <div className="p-3 bg-blue-950/50 border border-blue-500/30 rounded-lg mb-4 text-xs">
-                <p className="text-blue-400 font-semibold mb-1">Reward:</p>
-                <p className="text-muted-foreground">💀 Unlock Necromancer Class</p>
+              <div className="p-4 bg-blue-950/50 border border-blue-500/30 rounded-lg mb-4">
+                <p className="text-blue-400 font-bold text-sm mb-2">Reward:</p>
+                <p className="text-base text-foreground">💀 Unlock Necromancer Class</p>
               </div>
 
-              <div className="p-3 bg-blue-900/30 border border-blue-500/20 rounded-lg mb-4 text-xs">
-                <p className="text-blue-300 font-semibold">Normal Mode Selected</p>
-                <p className="text-muted-foreground">If you miss a day:</p>
-                <p className="text-muted-foreground">– Your streak resets</p>
-                <p className="text-muted-foreground">– You lose 5% of your stats</p>
-                <p className="text-green-400 mt-1">Your account remains safe.</p>
+              <div className="p-4 bg-blue-900/30 border border-blue-500/20 rounded-lg mb-4">
+                <p className="text-blue-300 font-bold text-sm mb-2">Normal Mode Selected</p>
+                <p className="text-base text-muted-foreground">If you miss a day:</p>
+                <p className="text-base text-muted-foreground">– Your streak resets</p>
+                <p className="text-base text-muted-foreground">– You lose 5% of your stats</p>
+                <p className="text-green-400 font-medium mt-2">Your account remains safe.</p>
               </div>
 
               <Button
                 onClick={handleNormalSelect}
-                className="w-full bg-gradient-to-r from-blue-600 to-blue-400 hover:from-blue-500 hover:to-blue-300"
+                className="w-full bg-gradient-to-r from-blue-600 to-blue-400 hover:from-blue-500 hover:to-blue-300 text-base font-semibold h-12"
               >
-                <Shield className="w-4 h-4 mr-2" />
+                <Shield className="w-5 h-5 mr-2" />
                 Choose Normal Mode
               </Button>
             </Card>
@@ -111,19 +111,19 @@ export const NecromancerModeModal = ({ open, onClose, onSelectMode }: Necromance
             {/* Hard Mode */}
             <Card className="p-6 bg-gradient-to-br from-red-900/20 to-background border-2 border-red-500/30 hover:border-red-500/60 transition-all">
               <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-lg bg-red-500/20">
-                  <Skull className="w-8 h-8 text-red-400" />
+                <div className="p-3 rounded-lg bg-red-500/20">
+                  <Skull className="w-10 h-10 text-red-400" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-red-400 font-cinzel">Hard Mode</h3>
-                  <p className="text-xs text-red-300/70">(Serious Users Only)</p>
-                  <p className="text-sm text-muted-foreground">High-Risk Contract</p>
+                  <h3 className="text-2xl font-bold text-red-400 font-cinzel tracking-wide">Hard Mode</h3>
+                  <p className="text-sm text-red-300/80 font-medium">(Serious Users Only)</p>
+                  <p className="text-base text-muted-foreground">High-Risk Contract</p>
                 </div>
               </div>
 
-              <div className="space-y-3 mb-6 text-sm">
-                <p className="text-muted-foreground">If you fail (miss a streak):</p>
-                <ul className="space-y-1 text-red-400/80 list-disc list-inside">
+              <div className="space-y-3 mb-6">
+                <p className="text-base text-foreground font-medium">If you fail (miss a streak):</p>
+                <ul className="space-y-2 text-base text-red-400/90 list-disc list-inside pl-1">
                   <li>ALL progress resets</li>
                   <li>All stats reset to 0</li>
                   <li>All XP, Gold, Credits reset</li>
@@ -132,36 +132,43 @@ export const NecromancerModeModal = ({ open, onClose, onSelectMode }: Necromance
                   <li>All ongoing quests reset</li>
                   <li>Legendary Challenge goes back to 0/90</li>
                 </ul>
-                <p className="text-green-400 text-xs pt-1">✓ You keep frames</p>
+                <div className="pt-3 border-t border-red-500/20 space-y-1">
+                  <p className="text-green-400 text-sm font-medium">✓ You keep frames</p>
+                  <p className="text-green-400 text-sm font-medium">✓ May reattempt the challenge anytime</p>
+                </div>
               </div>
 
-              <div className="p-3 bg-red-950/50 border border-red-500/30 rounded-lg mb-4 text-xs">
-                <p className="text-red-400 font-semibold mb-1">Rewards:</p>
-                <p className="text-muted-foreground">💀 Unlock Necromancer Class</p>
-                <p className="text-muted-foreground">⬆️ +10 Levels</p>
-                <p className="text-muted-foreground">💪 +20 to all stats (STR, AGI, INT, VIT, SEN)</p>
-                <p className="text-muted-foreground">💎 100 Credits, 5 Gold, 5 Gems</p>
+              <div className="p-4 bg-red-950/50 border border-red-500/30 rounded-lg mb-4">
+                <p className="text-red-400 font-bold text-sm mb-2">Rewards:</p>
+                <div className="space-y-1 text-base text-foreground">
+                  <p>💀 Unlock Necromancer Class</p>
+                  <p>⬆️ +10 Levels</p>
+                  <p>💪 +20 to all stats (STR, AGI, INT, VIT, SEN)</p>
+                  <p>💎 100 Credits, 5 Gold, 5 Gems</p>
+                </div>
               </div>
 
-              <div className="p-3 bg-red-900/30 border border-red-500/20 rounded-lg mb-4 text-xs">
-                <p className="text-red-400 font-semibold flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3" /> WARNING:
+              <div className="p-4 bg-red-900/30 border border-red-500/20 rounded-lg mb-4">
+                <p className="text-red-400 font-bold text-sm flex items-center gap-2 mb-2">
+                  <AlertTriangle className="w-4 h-4" /> WARNING:
                 </p>
-                <p className="text-muted-foreground">If you miss a day:</p>
-                <p className="text-red-400/80">– All stats reset</p>
-                <p className="text-red-400/80">– All XP, Gold, Credits reset</p>
-                <p className="text-red-400/80">– All titles removed</p>
-                <p className="text-red-400/80">– All classes reset</p>
-                <p className="text-red-400/80">– All progress wiped</p>
-                <p className="text-red-500 font-bold mt-2">One mistake ends everything.</p>
+                <p className="text-base text-muted-foreground mb-1">If you miss a day:</p>
+                <div className="space-y-1 text-base text-red-400/90">
+                  <p>– All stats reset</p>
+                  <p>– All XP, Gold, Credits reset</p>
+                  <p>– All titles removed</p>
+                  <p>– All classes reset</p>
+                  <p>– All progress wiped</p>
+                </div>
+                <p className="text-red-500 font-bold text-lg mt-3">One mistake ends everything.</p>
               </div>
 
               <Button
                 onClick={handleHardSelect}
                 variant="outline"
-                className="w-full border-red-500/50 text-red-400 hover:bg-red-500/20 hover:border-red-500"
+                className="w-full border-red-500/50 text-red-400 hover:bg-red-500/20 hover:border-red-500 text-base font-semibold h-12"
               >
-                <Skull className="w-4 h-4 mr-2" />
+                <Skull className="w-5 h-5 mr-2" />
                 Choose Hard Mode
               </Button>
             </Card>
