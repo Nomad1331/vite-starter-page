@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "@/hooks/use-toast";
 import { usePlayerStats } from "@/hooks/usePlayerStats";
-import { Challenge, generateDailyChallenge, generateWeeklyChallenge, NECROMANCER_CHALLENGE, LegendaryChallenge } from "@/lib/challenges";
+import { Challenge, generateDailyChallenge, generateWeeklyChallenge, NECROMANCER_CHALLENGE, LegendaryChallenge, NecromancerMode, NECROMANCER_REWARDS } from "@/lib/challenges";
 import { storage } from "@/lib/storage";
-import { Trophy, Calendar, Target, Sparkles, Skull, Crown } from "lucide-react";
-import { playSuccess, playLevelUp } from "@/lib/sounds";
+import { Trophy, Calendar, Target, Sparkles, Skull, Crown, Shield } from "lucide-react";
+import { playSuccess, playLevelUp, playClick } from "@/lib/sounds";
+import { NecromancerModeModal } from "./NecromancerModeModal";
 
 export const ChallengesPanel = () => {
-  const { addXP, addGold, addCredits, stats, unlockClass } = usePlayerStats();
+  const { addXP, addGold, addCredits, stats, unlockClass, applyHardModeRewards } = usePlayerStats();
   const [challenges, setChallenges] = useState<Challenge[]>(() => {
     const stored = localStorage.getItem("soloLevelingChallenges");
     if (stored) {
@@ -28,6 +29,9 @@ export const ChallengesPanel = () => {
     }
     return NECROMANCER_CHALLENGE;
   });
+
+  // Mode selection modal state
+  const [showModeModal, setShowModeModal] = useState(false);
 
   // Check if necromancer is already unlocked
   const isNecromancerUnlocked = stats.unlockedClasses?.includes("necromancer") || false;
@@ -97,38 +101,42 @@ export const ChallengesPanel = () => {
     updateProgress();
   }, [stats, challenges.length]);
 
-  // Check for expired challenges
+  // Check for expired challenges and generate new ones (run once on mount)
   useEffect(() => {
     const now = new Date();
-    setChallenges((prev) =>
-      prev.map((challenge) => {
+    
+    setChallenges((prev) => {
+      let updated = prev.map((challenge) => {
         if (challenge.status === "active" && new Date(challenge.endDate) < now) {
           return { ...challenge, status: "expired" as const };
         }
         return challenge;
-      })
-    );
+      });
 
-    // Generate new challenges if needed
-    const hasActiveDaily = challenges.some((c) => c.type === "daily" && c.status === "active");
-    const hasActiveWeekly = challenges.some((c) => c.type === "weekly" && c.status === "active");
+      // Generate new challenges if needed
+      const hasActiveDaily = updated.some((c) => c.type === "daily" && c.status === "active");
+      const hasActiveWeekly = updated.some((c) => c.type === "weekly" && c.status === "active");
 
-    if (!hasActiveDaily) {
-      setChallenges((prev) => [...prev, generateDailyChallenge()]);
-    }
-    if (!hasActiveWeekly) {
-      setChallenges((prev) => [...prev, generateWeeklyChallenge()]);
-    }
-  }, [challenges]);
+      if (!hasActiveDaily) {
+        updated = [...updated, generateDailyChallenge()];
+      }
+      if (!hasActiveWeekly) {
+        updated = [...updated, generateWeeklyChallenge()];
+      }
+      
+      return updated;
+    });
+  }, []); // Run once on mount
 
-  // Update Necromancer challenge progress
+  // Update Necromancer challenge progress (only if active)
   useEffect(() => {
-    if (isNecromancerUnlocked) return;
+    if (isNecromancerUnlocked || necroChallenge.status === "pending") return;
     
     const streakData = storage.getStreak();
     const currentStreak = streakData.currentStreak;
     
     setNecroChallenge((prev) => {
+      if (prev.status === "pending") return prev;
       const updated = {
         ...prev,
         requirement: { ...prev.requirement, current: currentStreak },
@@ -136,7 +144,31 @@ export const ChallengesPanel = () => {
       };
       return updated;
     });
-  }, [stats, isNecromancerUnlocked]);
+  }, [stats, isNecromancerUnlocked, necroChallenge.status]);
+
+  // Handle accepting challenge with mode
+  const handleAcceptChallenge = () => {
+    playClick();
+    setShowModeModal(true);
+  };
+
+  const handleSelectMode = (mode: NecromancerMode) => {
+    setNecroChallenge((prev) => ({
+      ...prev,
+      status: "active",
+      mode,
+      acceptedDate: new Date().toISOString(),
+      requirement: { ...prev.requirement, current: 0 },
+    }));
+    
+    toast({
+      title: mode === "hard" ? "💀 HIGH-RISK CONTRACT ACCEPTED" : "🛡️ CHALLENGE ACCEPTED",
+      description: mode === "hard" 
+        ? "You have entered the Path of the Necromancer in Hard Mode. One mistake ends everything."
+        : "You have entered the Path of the Necromancer. Complete 90 days to unlock the class.",
+      duration: 5000,
+    });
+  };
 
   // Save necro challenge to localStorage
   useEffect(() => {
@@ -147,17 +179,29 @@ export const ChallengesPanel = () => {
     if (necroChallenge.status !== "completed" || isNecromancerUnlocked) return;
     
     unlockClass("necromancer");
+    
+    // Apply additional rewards for hard mode
+    if (necroChallenge.mode === "hard") {
+      applyHardModeRewards();
+      toast({
+        title: "💀 NECROMANCER UNLOCKED + HARD MODE REWARDS!",
+        description: "+10 Levels, +20 to all stats, +100 Credits, +5 Gold, +5 Gems!",
+        duration: 8000,
+      });
+    } else {
+      toast({
+        title: "💀 NECROMANCER UNLOCKED!",
+        description: "You have awakened the forbidden power of the Necromancer class!",
+        duration: 6000,
+      });
+    }
+    
     setNecroChallenge((prev) => ({
       ...prev,
       completedDate: new Date().toISOString(),
     }));
     
     playLevelUp();
-    toast({
-      title: "💀 NECROMANCER UNLOCKED!",
-      description: "You have awakened the forbidden power of the Necromancer class!",
-      duration: 6000,
-    });
   };
 
   const claimReward = (challengeId: string) => {
@@ -299,6 +343,8 @@ export const ChallengesPanel = () => {
           <Card className={`p-6 transition-all duration-300 border-2 ${
             necroChallenge.status === "completed"
               ? "bg-gradient-to-br from-purple-900/30 to-red-900/30 border-purple-500 shadow-[0_0_30px_hsl(280_80%_40%/0.4)]"
+              : necroChallenge.status === "pending"
+              ? "bg-gradient-to-br from-purple-900/5 to-background border-purple-500/20 hover:border-purple-500/40"
               : "bg-gradient-to-br from-purple-900/10 to-background border-purple-500/30 hover:border-purple-500/50"
           }`}>
             <div className="flex items-start gap-4 mb-4">
@@ -306,43 +352,87 @@ export const ChallengesPanel = () => {
                 <Skull className="w-10 h-10 text-purple-400" />
               </div>
               <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <h3 className="text-2xl font-bold text-purple-400 font-cinzel">{necroChallenge.name}</h3>
                   <span className="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30">
                     LEGENDARY
                   </span>
+                  {necroChallenge.status === "active" && necroChallenge.mode && (
+                    <span className={`text-xs px-2 py-0.5 rounded border ${
+                      necroChallenge.mode === "hard" 
+                        ? "bg-red-500/20 text-red-400 border-red-500/30" 
+                        : "bg-blue-500/20 text-blue-400 border-blue-500/30"
+                    }`}>
+                      {necroChallenge.mode === "hard" ? "HARD MODE" : "NORMAL MODE"}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm text-muted-foreground">{necroChallenge.description}</p>
               </div>
             </div>
 
-            {/* Progress */}
-            <div className="mb-4">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-sm text-muted-foreground">Streak Progress</span>
-                <span className="text-sm font-bold text-purple-400">
-                  {necroChallenge.requirement.current} / {necroChallenge.requirement.target} days
-                </span>
+            {/* Progress - Only show if active or completed */}
+            {necroChallenge.status !== "pending" && (
+              <div className="mb-4">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm text-muted-foreground">Streak Progress</span>
+                  <span className="text-sm font-bold text-purple-400">
+                    {necroChallenge.requirement.current} / {necroChallenge.requirement.target} days
+                  </span>
+                </div>
+                <div className="relative h-3 bg-purple-950/50 rounded-full overflow-hidden border border-purple-500/30">
+                  <div 
+                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-purple-600 to-purple-400 transition-all duration-500"
+                    style={{ width: `${necroProgressPercent}%` }}
+                  />
+                </div>
               </div>
-              <div className="relative h-3 bg-purple-950/50 rounded-full overflow-hidden border border-purple-500/30">
-                <div 
-                  className="absolute inset-y-0 left-0 bg-gradient-to-r from-purple-600 to-purple-400 transition-all duration-500"
-                  style={{ width: `${necroProgressPercent}%` }}
-                />
-              </div>
-            </div>
+            )}
 
-            {/* Reward */}
+            {/* Reward - Different based on mode */}
             <div className="p-3 bg-purple-950/30 border border-purple-500/30 rounded-lg mb-4">
-              <p className="text-xs text-muted-foreground mb-2">Reward</p>
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">💀</span>
-                <span className="text-purple-400 font-bold">Unlock Necromancer Class</span>
-              </div>
+              <p className="text-xs text-muted-foreground mb-2">
+                {necroChallenge.status === "pending" ? "Potential Rewards" : "Reward"}
+              </p>
+              {necroChallenge.status === "pending" ? (
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-blue-400" />
+                    <span className="text-blue-400">Normal: </span>
+                    <span className="text-muted-foreground">Unlock Necromancer Class</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Skull className="w-4 h-4 text-red-400" />
+                    <span className="text-red-400">Hard: </span>
+                    <span className="text-muted-foreground">Class + 10 Levels + Stats + Currency</span>
+                  </div>
+                </div>
+              ) : necroChallenge.mode === "hard" ? (
+                <div className="space-y-1 text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl">💀</span>
+                    <span className="text-purple-400 font-bold">Unlock Necromancer Class</span>
+                  </div>
+                  <p className="text-muted-foreground pl-8">+ 10 Levels, +20 all stats, +100 Credits, +5 Gold, +5 Gems</p>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl">💀</span>
+                  <span className="text-purple-400 font-bold">Unlock Necromancer Class</span>
+                </div>
+              )}
             </div>
 
             {/* Action */}
-            {necroChallenge.status === "completed" ? (
+            {necroChallenge.status === "pending" ? (
+              <Button
+                onClick={handleAcceptChallenge}
+                className="w-full bg-gradient-to-r from-purple-600 to-purple-400 hover:from-purple-500 hover:to-purple-300 text-white"
+              >
+                <Skull className="w-4 h-4 mr-2" />
+                Accept Challenge
+              </Button>
+            ) : necroChallenge.status === "completed" ? (
               <Button
                 onClick={claimNecromancerReward}
                 className="w-full bg-gradient-to-r from-purple-600 to-purple-400 hover:from-purple-500 hover:to-purple-300 text-white"
@@ -370,6 +460,13 @@ export const ChallengesPanel = () => {
           </div>
         </Card>
       )}
+
+      {/* Mode Selection Modal */}
+      <NecromancerModeModal
+        open={showModeModal}
+        onClose={() => setShowModeModal(false)}
+        onSelectMode={handleSelectMode}
+      />
     </div>
   );
 };

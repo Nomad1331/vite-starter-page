@@ -196,6 +196,86 @@ export const usePlayerStats = () => {
     });
   };
 
+  // Necromancer Normal Mode penalty: 5% loss of major stats
+  const applyNecromancerNormalPenalty = () => {
+    setStats((prev) => {
+      const xpLoss = Math.round(prev.totalXP * 0.05);
+      const goldLoss = Math.round(prev.gold * 0.05);
+      const creditsLoss = Math.round(prev.credits * 0.05);
+      const gemsLoss = Math.round((prev.gems || 0) * 0.05);
+      
+      let newTotalXP = Math.max(0, prev.totalXP - xpLoss);
+      let newLevel = prev.level;
+      while (newLevel > 1 && newTotalXP < calculateTotalXPForLevel(newLevel)) {
+        newLevel -= 1;
+      }
+      
+      return {
+        ...prev,
+        totalXP: newTotalXP,
+        xp: newTotalXP - calculateTotalXPForLevel(newLevel),
+        level: newLevel,
+        gold: Math.max(0, prev.gold - goldLoss),
+        credits: Math.max(0, prev.credits - creditsLoss),
+        gems: Math.max(0, (prev.gems || 0) - gemsLoss),
+        strength: Math.max(10, Math.round(prev.strength * 0.95)),
+        agility: Math.max(10, Math.round(prev.agility * 0.95)),
+        intelligence: Math.max(10, Math.round(prev.intelligence * 0.95)),
+        vitality: Math.max(10, Math.round(prev.vitality * 0.95)),
+        sense: Math.max(10, Math.round(prev.sense * 0.95)),
+        rank: getRank(newLevel),
+      };
+    });
+  };
+
+  // Necromancer Hard Mode penalty: Complete reset
+  const applyNecromancerHardPenalty = () => {
+    setStats((prev) => ({
+      ...prev,
+      level: 1,
+      xp: 0,
+      totalXP: 0,
+      gold: 0,
+      credits: 0,
+      gems: 0,
+      strength: 10,
+      agility: 10,
+      intelligence: 10,
+      vitality: 10,
+      sense: 10,
+      availablePoints: 0,
+      rank: "E-Rank",
+      titles: [],
+      unlockedClasses: [],
+      // Keep unlockedCardFrames
+    }));
+    
+    // Reset quests
+    storage.setQuests([]);
+  };
+
+  // Apply Hard Mode rewards
+  const applyHardModeRewards = () => {
+    setStats((prev) => {
+      const newLevel = prev.level + 10;
+      return {
+        ...prev,
+        level: newLevel,
+        totalXP: calculateTotalXPForLevel(newLevel),
+        xp: 0,
+        strength: prev.strength + 20,
+        agility: prev.agility + 20,
+        intelligence: prev.intelligence + 20,
+        vitality: prev.vitality + 20,
+        sense: prev.sense + 20,
+        credits: prev.credits + 100,
+        gold: prev.gold + 5,
+        gems: (prev.gems || 0) + 5,
+        rank: getRank(newLevel),
+      };
+    });
+  };
+
   return {
     stats,
     addXP,
@@ -209,5 +289,8 @@ export const usePlayerStats = () => {
     getXPForNextLevel,
     getCurrentLevelXP,
     applyGatePenalty,
+    applyNecromancerNormalPenalty,
+    applyNecromancerHardPenalty,
+    applyHardModeRewards,
   };
 };
