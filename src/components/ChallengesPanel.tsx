@@ -11,7 +11,7 @@ import { playSuccess, playLevelUp, playClick } from "@/lib/sounds";
 import { NecromancerModeModal } from "./NecromancerModeModal";
 
 export const ChallengesPanel = () => {
-  const { addXP, addGold, addCredits, stats, unlockClass, applyHardModeRewards } = usePlayerStats();
+  const { addXP, addGold, addCredits, stats, unlockClass, applyHardModeRewards, applyNecromancerNormalPenalty, applyNecromancerHardPenalty } = usePlayerStats();
   const [challenges, setChallenges] = useState<Challenge[]>(() => {
     const stored = localStorage.getItem("soloLevelingChallenges");
     if (stored) {
@@ -128,7 +128,7 @@ export const ChallengesPanel = () => {
     });
   }, []); // Run once on mount
 
-  // Update Necromancer challenge progress (only if active)
+  // Update Necromancer challenge progress and detect streak failures
   useEffect(() => {
     if (isNecromancerUnlocked || necroChallenge.status === "pending") return;
     
@@ -137,6 +137,40 @@ export const ChallengesPanel = () => {
     
     setNecroChallenge((prev) => {
       if (prev.status === "pending") return prev;
+      
+      // Detect streak failure: if current streak < previous tracked progress AND challenge was active
+      const hadProgress = prev.requirement.current > 0;
+      const streakBroken = currentStreak < prev.requirement.current && hadProgress;
+      
+      if (streakBroken && prev.status === "active") {
+        // Apply penalties based on mode
+        if (prev.mode === "hard") {
+          applyNecromancerHardPenalty();
+          toast({
+            title: "💀 CONTRACT BROKEN - TOTAL RESET",
+            description: "You broke your streak. All progress has been wiped. The Necromancer challenge has been reset.",
+            variant: "destructive",
+            duration: 10000,
+          });
+        } else {
+          applyNecromancerNormalPenalty();
+          toast({
+            title: "⚠️ STREAK BROKEN - 5% PENALTY",
+            description: "You broke your streak. Lost 5% of all major stats. Challenge progress reset to 0.",
+            variant: "destructive",
+            duration: 8000,
+          });
+        }
+        
+        // Reset challenge to pending so user can reattempt
+        return {
+          ...NECROMANCER_CHALLENGE,
+          status: "pending" as const,
+          mode: null,
+          requirement: { ...prev.requirement, current: 0 },
+        };
+      }
+      
       const updated = {
         ...prev,
         requirement: { ...prev.requirement, current: currentStreak },
@@ -144,7 +178,7 @@ export const ChallengesPanel = () => {
       };
       return updated;
     });
-  }, [stats, isNecromancerUnlocked, necroChallenge.status]);
+  }, [stats, isNecromancerUnlocked, necroChallenge.status, applyNecromancerNormalPenalty, applyNecromancerHardPenalty]);
 
   // Handle accepting challenge with mode
   const handleAcceptChallenge = () => {
