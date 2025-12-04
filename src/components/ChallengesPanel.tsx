@@ -12,6 +12,12 @@ import { NecromancerModeModal } from "./NecromancerModeModal";
 
 export const ChallengesPanel = () => {
   const { addXP, addGold, addCredits, stats, unlockClass, applyHardModeRewards, applyNecromancerNormalPenalty, applyNecromancerHardPenalty } = usePlayerStats();
+  // Track claimed challenges to prevent re-claiming on reload
+  const [claimedChallenges, setClaimedChallenges] = useState<Record<string, string>>(() => {
+    const stored = localStorage.getItem("soloLevelingClaimedChallenges");
+    return stored ? JSON.parse(stored) : {};
+  });
+
   const [challenges, setChallenges] = useState<Challenge[]>(() => {
     const stored = localStorage.getItem("soloLevelingChallenges");
     if (stored) {
@@ -35,6 +41,11 @@ export const ChallengesPanel = () => {
 
   // Check if necromancer is already unlocked
   const isNecromancerUnlocked = stats.unlockedClasses?.includes("necromancer") || false;
+
+  // Save claimed challenges to localStorage
+  useEffect(() => {
+    localStorage.setItem("soloLevelingClaimedChallenges", JSON.stringify(claimedChallenges));
+  }, [claimedChallenges]);
 
   useEffect(() => {
     localStorage.setItem("soloLevelingChallenges", JSON.stringify(challenges));
@@ -101,9 +112,20 @@ export const ChallengesPanel = () => {
     updateProgress();
   }, [stats, challenges.length]);
 
+  // Helper to get week key for tracking weekly claims
+  const getWeekKey = (date: Date) => {
+    const year = date.getFullYear();
+    const startOfYear = new Date(year, 0, 1);
+    const days = Math.floor((date.getTime() - startOfYear.getTime()) / (24 * 60 * 60 * 1000));
+    const weekNumber = Math.ceil((days + startOfYear.getDay() + 1) / 7);
+    return `${year}-W${weekNumber}`;
+  };
+
   // Check for expired challenges and generate new ones (run once on mount)
   useEffect(() => {
     const now = new Date();
+    const today = now.toISOString().split("T")[0];
+    const currentWeek = getWeekKey(now);
     
     setChallenges((prev) => {
       let updated = prev.map((challenge) => {
@@ -113,20 +135,24 @@ export const ChallengesPanel = () => {
         return challenge;
       });
 
-      // Generate new challenges if needed
-      const hasActiveDaily = updated.some((c) => c.type === "daily" && c.status === "active");
-      const hasActiveWeekly = updated.some((c) => c.type === "weekly" && c.status === "active");
+      // Generate new challenges if needed, but only if not already claimed for this period
+      const hasActiveOrCompletedDaily = updated.some((c) => c.type === "daily" && (c.status === "active" || c.status === "completed"));
+      const hasActiveOrCompletedWeekly = updated.some((c) => c.type === "weekly" && (c.status === "active" || c.status === "completed"));
+      
+      // Check if we already claimed a challenge for this period
+      const dailyClaimedToday = claimedChallenges[`daily_${today}`];
+      const weeklyClaimedThisWeek = claimedChallenges[`weekly_${currentWeek}`];
 
-      if (!hasActiveDaily) {
+      if (!hasActiveOrCompletedDaily && !dailyClaimedToday) {
         updated = [...updated, generateDailyChallenge()];
       }
-      if (!hasActiveWeekly) {
+      if (!hasActiveOrCompletedWeekly && !weeklyClaimedThisWeek) {
         updated = [...updated, generateWeeklyChallenge()];
       }
       
       return updated;
     });
-  }, []); // Run once on mount
+  }, [claimedChallenges]); // Re-run when claimed challenges change
 
   // Update Necromancer challenge progress and detect streak failures
   useEffect(() => {
@@ -242,6 +268,22 @@ export const ChallengesPanel = () => {
     const challenge = challenges.find((c) => c.id === challengeId);
     if (!challenge || challenge.status !== "completed") return;
 
+    // Mark challenge as claimed for this period to prevent re-claiming
+    const now = new Date();
+    const today = now.toISOString().split("T")[0];
+    const currentWeek = getWeekKey(now);
+    const claimKey = challenge.type === "daily" ? `daily_${today}` : `weekly_${currentWeek}`;
+    
+    // Check if already claimed for this period
+    if (claimedChallenges[claimKey]) {
+      toast({
+        title: "Already Claimed",
+        description: `You already claimed a ${challenge.type} challenge reward for this period.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     addXP(challenge.rewards.xp, {
       type: "other",
       description: `Challenge: ${challenge.name}`,
@@ -258,6 +300,12 @@ export const ChallengesPanel = () => {
     }
 
     playSuccess();
+
+    // Mark as claimed for this period
+    setClaimedChallenges((prev) => ({
+      ...prev,
+      [claimKey]: new Date().toISOString(),
+    }));
 
     // Remove completed challenge
     setChallenges((prev) => prev.filter((c) => c.id !== challengeId));

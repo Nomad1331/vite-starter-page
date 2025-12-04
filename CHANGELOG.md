@@ -2,6 +2,15 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.13.0] - 2025-12-04
+
+### Fixed
+- **Challenge Reward Exploit**: Fixed bug allowing users to claim challenge rewards multiple times by reloading the page
+  - Implemented claim tracking system using localStorage with period-based keys (daily/weekly)
+  - Challenges now check if already claimed for current period before allowing claim
+  - New challenges only generate if no active/completed challenge exists AND not already claimed for period
+  - Prevents duplicate reward farming through page reloads
+
 ## [1.12.0] - 2025-12-03
 
 ### Added
