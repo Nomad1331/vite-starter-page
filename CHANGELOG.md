@@ -2,6 +2,26 @@
 
 All notable changes to the Solo Leveling System will be documented in this file.
 
+## [1.14.0] - 2025-12-04
+
+### Changed
+- **Renamed "Stat Points" to "Ability Points"**: Updated terminology throughout the app
+  - LevelUpAnimation: Shows "Ability Points Earned" instead of "Stat Points Earned"
+  - usePlayerStats: Level up toast says "Ability Points" instead of "Stat Points"
+  - Awakening page: Shows "Ability Points Available" instead of "Stat Points Available"
+
+### Fixed
+- **Necromancer Mode Modal Overflow**: Modal is now scrollable with max-height of 90vh
+  - Previously the modal was too large and cut off on smaller screens
+  - Users can now scroll to see all content and access buttons
+
+### Added
+- **Separate Analyze/Accept Quest Buttons**: Quest creation now has two distinct actions
+  - "Analyze Quest" button appears first for users to analyze their quest description
+  - "Accept Quest" button appears only after analysis is complete
+  - Removed auto-analyze on blur behavior for better user control
+  - Clearer workflow: type description → analyze → accept
+
 ## [1.13.0] - 2025-12-04
 
 ### Fixed

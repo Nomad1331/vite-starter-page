@@ -51,7 +51,7 @@ export const usePlayerStats = () => {
         emitLevelUp(newLevel, levelsGained * 5);
         toast({
           title: "🎉 LEVEL UP!",
-          description: `You are now Level ${newLevel}! +${levelsGained * 5} Stat Points`,
+          description: `You are now Level ${newLevel}! +${levelsGained * 5} Ability Points`,
           duration: 5000,
         });
       }
