@@ -144,7 +144,7 @@ const Awakening = () => {
             {stats.availablePoints > 0 && (
               <div className="p-3 bg-primary/10 border border-primary/30 rounded-lg">
                 <p className="text-primary font-bold">
-                  💎 {stats.availablePoints} Stat Points Available
+                  💎 {stats.availablePoints} Ability Points Available
                 </p>
               </div>
             )}

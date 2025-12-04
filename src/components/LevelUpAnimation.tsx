@@ -56,7 +56,7 @@ export const LevelUpAnimation = ({ newLevel, pointsEarned, onComplete }: LevelUp
               Level {newLevel}
             </p>
             <p className="text-xl text-secondary">
-              +{pointsEarned} Stat Points Earned
+              +{pointsEarned} Ability Points Earned
             </p>
           </div>
 

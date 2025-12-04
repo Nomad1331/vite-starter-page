@@ -49,7 +49,7 @@ export const NecromancerModeModal = ({ open, onClose, onSelectMode }: Necromance
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-4xl bg-background/95 backdrop-blur-xl border-purple-500/30">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-background/95 backdrop-blur-xl border-purple-500/30">
         <DialogHeader>
           <DialogTitle className="text-2xl font-cinzel text-center text-purple-400 flex items-center justify-center gap-2">
             <Skull className="w-6 h-6" />

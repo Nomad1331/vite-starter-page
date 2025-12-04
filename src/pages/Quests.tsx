@@ -397,12 +397,6 @@ const Quests = () => {
                     const desc = e.target.value;
                     setQuestForm({ ...questForm, description: desc });
                   }}
-                  onBlur={(e) => {
-                    const desc = e.target.value;
-                    if (desc.length > 3 && !editingQuest && !isAnalyzing) {
-                      analyzeQuestDescription(desc);
-                    }
-                  }}
                   placeholder="e.g., Study programming for 1 hour, Watch 6 lectures, Do an intense workout at the gym, Meditate for 10 minutes..."
                   className="bg-background border-primary/20 min-h-[120px] resize-none"
                   disabled={isAnalyzing}
@@ -411,6 +405,22 @@ const Quests = () => {
                   {isAnalyzing ? "🤖 AI is analyzing your quest..." : "💡 Tip: Describe your quest naturally - AI will determine the best stat and rewards"}
                 </p>
               </div>
+              
+              {!editingQuest && !questForm.name && (
+                <Button 
+                  onClick={() => {
+                    if (questForm.description.length > 3) {
+                      analyzeQuestDescription(questForm.description);
+                    }
+                  }}
+                  variant="outline"
+                  className="w-full border-primary/30 text-primary hover:bg-primary/10 font-cinzel"
+                  disabled={questForm.description.length <= 3 || isAnalyzing}
+                >
+                  <Zap className="w-4 h-4 mr-2" />
+                  {isAnalyzing ? "Analyzing..." : "Analyze Quest"}
+                </Button>
+              )}
               
               {questForm.name && (
                 <div className="space-y-3 p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border border-primary/30 rounded-md">
@@ -437,13 +447,15 @@ const Quests = () => {
                 </div>
               )}
               
-              <Button 
-                onClick={saveQuest} 
-                className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 font-cinzel"
-                disabled={!questForm.name}
-              >
-                {editingQuest ? "Update Quest" : "Accept Quest"}
-              </Button>
+              {(questForm.name || editingQuest) && (
+                <Button 
+                  onClick={saveQuest} 
+                  className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 font-cinzel"
+                  disabled={!questForm.name}
+                >
+                  {editingQuest ? "Update Quest" : "Accept Quest"}
+                </Button>
+              )}
             </div>
           </DialogContent>
         </Dialog>
